@@ -1,11 +1,8 @@
 # DevSecOps Lab
 
-Hands-on project for DevOps and DevSecOps.
-
 ## Technologies
 
 - Git
-- GitHub
 - GitHub Actions
 - Python
 - Docker

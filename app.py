@@ -1,9 +1,23 @@
+
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 
 class Application(BaseHTTPRequestHandler):
 
     def do_GET(self):
+
+        if self.path == "/health":
+            self.send_response(200)
+            self.send_header(
+                "Content-Type", "application/json"
+            )
+            self.end_headers()
+
+            self.wfile.write(
+                b'{"status": "healthy"}'
+            )
+            return
+
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
         self.end_headers()

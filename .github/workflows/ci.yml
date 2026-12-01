@@ -1,0 +1,53 @@
+name: Application CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Validate Python syntax
+        run: python -m py_compile app.py
+
+      - name: Run smoke test
+        run: |
+          python app.py > /tmp/app.log 2>&1 &
+          APP_PID=$!
+          trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
+
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 --max-time 5 http://127.0.0.1:8080/health
+
+      - name: Generate build artifact
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output=dist/devsecops-lab-ci.zip HEAD app.py README.md VERSION CHANGELOG.md
+
+      - name: Generate checksum
+        run: |
+          cd dist
+          sha256sum devsecops-lab-ci.zip > devsecops-lab-ci.zip.sha256
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: devsecops-lab-build
+          path: dist/
+          retention-days: 7

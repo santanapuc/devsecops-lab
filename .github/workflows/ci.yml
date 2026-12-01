@@ -1,0 +1,46 @@
+
+name: Application CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Validate Python syntax
+        run: python -m py_compile app.py
+
+      - name: Generate build artifact
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output=dist/devsecops-lab-ci.zip HEAD app.py README.md VERSION CHANGELOG.md
+
+      - name: Generate checksum
+        run: |
+          cd dist
+          sha256sum devsecops-lab-ci.zip > devsecops-lab-ci.zip.sha256
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: devsecops-lab-build
+          path: dist/
+          retention-days: 7

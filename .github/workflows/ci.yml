@@ -33,7 +33,7 @@ jobs:
           APP_PID=$!
           trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
 
-          curl --fail --retry 5 --retry-connrefused --retry-delay 2 --max-time 5 http://127.0.0.1:9999/health
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 --max-time 5 http://127.0.0.1:8080/health
 
       - name: Generate build artifact
         run: |
